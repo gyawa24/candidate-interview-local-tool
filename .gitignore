@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# 面談データのバックアップ
+candidate_interview_backup*.json
+candidate_interview_scores*.csv
+*.backup
+
+# ローカルメモ
+*.local

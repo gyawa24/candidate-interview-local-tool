@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>候補者面談・育成ツール v4（間接質問版）</title>
+  <style>
+    :root{
+      --bg:#f6f7f9;--paper:#fff;--ink:#172033;--muted:#687385;--line:#dfe3ea;
+      --main:#2563eb;--main2:#1d4ed8;--good:#16a34a;--warn:#f59e0b;--bad:#dc2626;--soft:#eef4ff;
+      --shadow:0 10px 30px rgba(23,32,51,.08);--radius:18px;
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.55}
+    header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+    .wrap{max-width:1240px;margin:0 auto;padding:18px 22px}.top{display:flex;gap:16px;align-items:center;justify-content:space-between}.title h1{font-size:22px;margin:0}.title p{margin:2px 0 0;color:var(--muted);font-size:13px}
+    .nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.nav button,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 12px;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px}.nav button.active{background:var(--main);color:#fff;border-color:var(--main)}.btn.primary{background:var(--main);color:#fff;border-color:var(--main)}.btn.good{background:var(--good);color:#fff;border-color:var(--good)}.btn.warn{background:var(--warn);color:#fff;border-color:var(--warn)}.btn.bad{background:var(--bad);color:#fff;border-color:var(--bad)}.btn:disabled{opacity:.5;cursor:not-allowed}
+    main{max-width:1240px;margin:0 auto;padding:22px}.panel{display:none}.panel.active{display:block}.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}.card h2{font-size:18px;margin:0 0 12px}.card h3{font-size:15px;margin:0 0 10px}.kpi{display:flex;flex-direction:column;gap:2px}.kpi .num{font-size:30px;font-weight:900}.kpi .lbl{font-size:12px;color:var(--muted)}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font:inherit} textarea{min-height:96px;resize:vertical}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.right{margin-left:auto}.muted{color:var(--muted)}.small{font-size:12px}.hint{background:var(--soft);border:1px solid #cfe0ff;border-radius:14px;padding:12px;color:#24406e}
+    table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff} th,td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px} th{background:#f2f5fa;text-align:left;color:#334155;font-size:12px;position:sticky;top:0} tr:last-child td{border-bottom:none} tr:hover td{background:#fbfcff}.tablewrap{overflow:auto;max-height:620px;border-radius:14px}.scorebox{display:grid;grid-template-columns:1fr 86px 92px;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding:9px 0}.scorebox:last-child{border-bottom:none}.scorebox strong{font-size:13px}.badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;border:1px solid transparent}.b-good{background:#eaf8ef;color:#166534}.b-warn{background:#fff6df;color:#92400e}.b-bad{background:#feecec;color:#991b1b}.b-neutral{background:#eef2f7;color:#334155}.b-blue{background:#eaf1ff;color:#1d4ed8}.checkrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}.checkrow input{width:auto;margin-top:5px}.checkrow:last-child{border-bottom:none}.pill{display:inline-block;background:#f1f5f9;border:1px solid var(--line);border-radius:999px;padding:4px 9px;margin:2px;font-size:12px;font-weight:700}.bar{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#16a34a);width:0%}.candidate-card{cursor:pointer}.candidate-card.selected{outline:3px solid rgba(37,99,235,.25);border-color:var(--main)}
+    .axis{border-left:5px solid var(--main);padding-left:12px}.printonly{display:none}.danger{border-color:#fecaca;background:#fffafa}.sticky-actions{position:sticky;bottom:16px;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px;padding:12px;margin-top:16px}.search{max-width:420px}.footer{color:var(--muted);font-size:12px;text-align:center;margin:30px 0}
+    @media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.right{margin-left:0}.scorebox{grid-template-columns:1fr}.wrap,main{padding-left:14px;padding-right:14px}}
+    @media print{header,.nav,.sticky-actions,.btn,.no-print{display:none!important}body{background:#fff}.wrap,main{max-width:none;padding:0}.panel{display:block}.panel:not(.print-target){display:none}.card{box-shadow:none;border:1px solid #aaa;break-inside:avoid;margin-bottom:12px}.printonly{display:block}.tablewrap{max-height:none;overflow:visible}th{position:static}.g2,.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="title">
+        <h1>候補者面談・育成ツール v4（間接質問版）</h1>
+        <p>共感軸 × 論理軸 × 戦略軸を、直接質問ではなく過去行動・判断場面から確認します。入力データはこの端末のブラウザ内に保存されます。</p>
+      </div>
+      <div class="row no-print">
+        <button class="btn primary" onclick="newCandidate()">＋ 新規候補者</button>
+        <button class="btn" onclick="exportJSON()">JSON保存</button>
+        <button class="btn" onclick="exportCSV()">CSV保存</button>
+        <label class="btn" for="importJson">JSON読込</label><input id="importJson" type="file" accept="application/json" style="display:none" onchange="importJSON(event)">
+      </div>
+    </div>
+    <div class="nav no-print" id="nav"></div>
+  </div>
+</header>
+<main>
+  <section id="dashboard" class="panel active">
+    <div class="grid g4" id="kpis"></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <div class="row"><h2>候補者一覧</h2><input class="search right" id="candidateSearch" placeholder="候補者名・自治体・メモで検索" oninput="renderCandidates()"></div>
+        <div class="tablewrap" id="candidateList"></div>
+      </div>
+      <div class="card">
+        <h2>評価思想</h2>
+        <div class="hint"><strong>求める候補者像：</strong>市民の痛みに共感し、課題を論理的に整理し、実現可能な戦略を立て、仲間とともに行動できる人。自分が苦しいときにも人を応援できるが、迎合せず、筋・ルール・事実で判断できる人。</div>
+        <div class="hint small" style="margin-top:12px"><strong>公開版の注意：</strong>このページは入力内容を外部送信しません。JSON/CSVで保存した面談データには個人情報・内部情報が含まれる可能性があるため、公開リポジトリや共有フォルダには置かないでください。</div>
+        <div style="margin-top:14px" class="grid g3">
+          <div class="card axis"><h3>共感軸</h3><p class="small muted">市民・仲間・支援者の痛みを受け止められるか。ただし迎合しないか。</p></div>
+          <div class="card axis"><h3>論理軸</h3><p class="small muted">課題を原因・制度・財源・副作用・優先順位に分解できるか。</p></div>
+          <div class="card axis"><h3>戦略軸</h3><p class="small muted">限られた人・時間・お金・信用の中で、実現までの勝ち筋を描き実行できるか。</p></div>
+        </div>
+        <h3 style="margin-top:18px">判定ルール</h3>
+        <table><tr><th>条件</th><th>判定</th></tr><tr><td>一発NG・重大赤信号あり</td><td><span class="badge b-bad">原則保留/NG</span></td></tr><tr><td>80点以上</td><td><span class="badge b-good">推薦候補</span></td></tr><tr><td>65〜79点</td><td><span class="badge b-blue">育成前提</span></td></tr><tr><td>50〜64点</td><td><span class="badge b-warn">継続面談</span></td></tr><tr><td>49点以下</td><td><span class="badge b-bad">非推薦</span></td></tr></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="interview" class="panel">
+    <div class="grid g2">
+      <div class="card">
+        <h2>候補者基本情報</h2>
+        <div class="grid g2">
+          <div class="field"><label>候補者名</label><input id="name" data-bind="name"></div>
+          <div class="field"><label>面談日</label><input id="date" type="date" data-bind="date"></div>
+          <div class="field"><label>自治体・選挙区</label><input id="area" data-bind="area" placeholder="例：江別市議選"></div>
+          <div class="field"><label>面談者</label><input id="interviewer" data-bind="interviewer" placeholder="例：小川陽平"></div>
+          <div class="field"><label>ステータス</label><select id="status" data-bind="status"><option>初回面談</option><option>継続面談</option><option>推薦検討</option><option>育成対象</option><option>保留</option><option>非推薦</option></select></div>
+          <div class="field"><label>想定選挙時期</label><input id="election" data-bind="election" placeholder="例：2027年4月"></div>
+        </div>
+        <div class="field" style="margin-top:12px"><label>要約メモ</label><textarea id="summary" data-bind="summary" placeholder="候補者の印象、強み、懸念、次回確認事項など"></textarea></div>
+      </div>
+      <div class="card">
+        <h2>自動評価</h2>
+        <div class="row">
+          <div class="kpi"><div class="num" id="scoreTotal">0</div><div class="lbl">総合点 / 100</div></div>
+          <span id="judgment" class="badge b-neutral">未判定</span>
+        </div>
+        <div class="bar" style="margin:14px 0"><i id="scoreBar"></i></div>
+        <div id="axisSummary" class="small muted"></div>
+        <div style="margin-top:14px" class="hint small">点数が高くても、重大な赤信号がある場合は「原則保留/NG」になります。特にコンプライアンス、金銭・ハラスメント、支援者消費、感情的な約束はゲート管理です。</div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h2>評価スコア</h2>
+        <div id="scoreInputs"></div>
+      </div>
+      <div class="card danger">
+        <h2>赤信号チェック</h2>
+        <div id="redFlagInputs"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>面談メモ</h2>
+      <div class="grid g3">
+        <div class="field"><label>強み</label><textarea data-bind="strengths" placeholder="具体的な過去行動・能力・支援基盤"></textarea></div>
+        <div class="field"><label>懸念</label><textarea data-bind="concerns" placeholder="論理性・戦略性・組織適性・コンプラなど"></textarea></div>
+        <div class="field"><label>次回確認事項</label><textarea data-bind="nextActions" placeholder="追加資料、家族確認、活動計画、リスク確認"></textarea></div>
+      </div>
+    </div>
+
+    <div class="sticky-actions no-print">
+      <div class="row"><button class="btn primary" onclick="saveCurrent()">保存</button><button class="btn" onclick="duplicateCurrent()">複製</button><button class="btn bad" onclick="deleteCurrent()">削除</button><button class="btn" onclick="window.print()">印刷</button><span class="muted small" id="saveStatus"></span></div>
+    </div>
+  </section>
+
+  <section id="questions" class="panel">
+    <div class="card">
+      <div class="row"><h2>間接質問50</h2><input class="search right" id="questionSearch" placeholder="質問・理由・分類で検索" oninput="renderQuestions()"></div>
+      <div class="hint small" style="margin-bottom:12px"><strong>聞き方の基本：</strong>「ありますか？」で終わらせず、①いつ ②誰が関わったか ③何を見て判断したか ④何をやらなかったか ⑤結果 ⑥今ならどうするか、まで深掘りします。本人の自己評価ではなく、過去の具体行動から判断します。</div>
+      <div class="tablewrap"><table id="questionTable"></table></div>
+    </div>
+  </section>
+
+  <section id="criteria" class="panel">
+    <div class="card">
+      <h2>評価基準</h2>
+      <div class="tablewrap"><table id="criteriaTable"></table></div>
+    </div>
+  </section>
+
+  <section id="tasks" class="panel">
+    <div class="card">
+      <h2>実践課題・ロールプレイ</h2>
+      <p class="muted">面談だけでは見えにくい「戦略性」「論理性」「冷静さ」「発信力」を見るための課題です。</p>
+      <div class="tablewrap"><table id="taskTable"></table></div>
+    </div>
+  </section>
+
+  <section id="settings" class="panel">
+    <div class="grid g2">
+      <div class="card"><h2>使い方</h2><ol><li>「新規候補者」で候補者を追加</li><li>面談後に8評価軸を1〜5点で採点</li><li>赤信号チェックを入れる</li><li>自動判定を確認し、次回確認事項を記録</li><li>JSON保存でバックアップ、CSV保存で集計へ</li></ol><div class="hint small">このHTMLは完全ローカルで動作します。データはブラウザの localStorage に保存されます。別PCへ移す場合はJSON保存→JSON読込を使ってください。保存したJSON/CSVには実名や評価情報が含まれるため、公開リポジトリには入れないでください。</div></div>
+      <div class="card"><h2>データ操作</h2><div class="row"><button class="btn" onclick="exportJSON()">JSONバックアップ</button><button class="btn" onclick="exportCSV()">CSV出力</button><button class="btn warn" onclick="loadSample()">サンプル投入</button><button class="btn bad" onclick="clearAll()">全削除</button></div><p class="small muted">全削除はこのブラウザ内の保存データを消します。必要なら先にJSON保存してください。</p></div>
+    </div>
+  </section>
+  <div class="footer">Candidate Interview Evaluation Tool v2 / local HTML</div>
+</main>
+<script>
+const tabs=[['dashboard','ダッシュボード'],['interview','面談入力'],['questions','間接質問50'],['criteria','評価基準'],['tasks','実践課題'],['settings','設定']];
+const scoreAxes=[
+  {key:'publicMind',name:'公共心・政治動機',weight:10,desc:'自己実現ではなく公共目的で政治に向き合っているか'},
+  {key:'empathy',name:'共感軸・市民対応力',weight:15,desc:'市民や仲間の痛みを受け止めつつ、迎合せず線引きできるか'},
+  {key:'logic',name:'論理軸・政策形成力',weight:20,desc:'課題を原因、制度、財源、副作用、優先順位に分解できるか'},
+  {key:'strategy',name:'戦略軸・実現力',weight:20,desc:'目的、資源、優先順位、巻き込み、30日/90日/1年計画を描けるか'},
+  {key:'support',name:'他者応援力',weight:10,desc:'自分が苦しい時にも仲間や地域の挑戦を応援できるか'},
+  {key:'organization',name:'組織適性',weight:10,desc:'チームで動き、報連相を行い、支援者を消費しないか'},
+  {key:'compliance',name:'規律性・コンプライアンス',weight:10,desc:'公選法、政治資金、SNS、会計、ハラスメントリスクを軽視しないか'},
+  {key:'resilience',name:'レジリエンス',weight:5,desc:'批判、孤独、落選、失敗に耐え、学び直せるか'}
+];
+const redFlags=[
+  {key:'rfCompliance',label:'公職選挙法・政治資金・寄附・会計を軽視している',critical:true},
+  {key:'rfHiddenRisk',label:'金銭・法的・ハラスメント等のリスクを隠す、または説明が曖昧',critical:true},
+  {key:'rfEmotionalPromise',label:'感情で実現困難な約束をしやすい',critical:true},
+  {key:'rfSupporterUse',label:'支援者・ボランティアを道具扱い、消費する感覚がある',critical:true},
+  {key:'rfVictim',label:'失敗や批判を他責にし、被害者意識が強い',critical:false},
+  {key:'rfNoLogic',label:'共感は強いが、原因・制度・財源・優先順位に分解できない',critical:false},
+  {key:'rfNoStrategy',label:'やりたいことは多いが、勝ち筋・実行計画・撤退判断がない',critical:false},
+  {key:'rfWinOnly',label:'戦略性はあるが、倫理や仲間より勝利を優先しすぎる',critical:true},
+  {key:'rfNoReport',label:'報連相が弱く、組織判断より自己判断で進めがち',critical:false},
+  {key:'rfApproval',label:'承認欲求が強く、評価されないと不満・攻撃に転じやすい',critical:false}
+];
+const questions=[
+  [
+    "原体験・動機",
+    "これまで地域・職場・家庭で「見過ごせない」と感じて、自分から動いた出来事を教えてください。",
+    "政治への動機を抽象論ではなく、実際の行動から見る",
+    "誰が困っていたか、なぜ動いたか、継続性があるか"
+  ],
+  [
+    "原体験・動機",
+    "最近3年以内で、社会課題について自分で調べたり、人に会いに行った経験はありますか。",
+    "問題意識が一時的な感情か、学習と行動を伴うものかを見る",
+    "自発性、調査行動、聞き取りの具体性"
+  ],
+  [
+    "原体験・動機",
+    "周囲はあまり気にしていなかったけれど、自分だけは気になって動いたことはありますか。",
+    "流行や周囲の勧めではなく、自分の問題関心があるかを見る",
+    "独自の問題意識、孤独でも動けるか"
+  ],
+  [
+    "原体験・動機",
+    "誰かに頼まれたわけではないのに、地域や組織のために役割を引き受けた経験を教えてください。",
+    "公共心と責任の引き受け方を見る",
+    "見返りの有無、役割認識、最後まで担ったか"
+  ],
+  [
+    "原体験・動機",
+    "肩書きや評価につながらなくても、今も続けている活動や関心はありますか。",
+    "政治家という肩書き目的か、課題解決目的かを見る",
+    "落選後も続く動機か、自己実現偏重でないか"
+  ],
+  [
+    "価値観・党との一致",
+    "国民民主党に関心を持つ前後で、「自分の考えと重なった」と感じた出来事や政策は何ですか。",
+    "党の理念との一致を、実体験から確認する",
+    "看板利用ではなく価値観の接点があるか"
+  ],
+  [
+    "価値観・党との一致",
+    "過去に、対立している人たちの間で、解決に向けて自分が動いた場面はありますか。",
+    "「対決より解決」を実際に体現した経験を見る",
+    "仲裁、合意形成、相手理解の具体性"
+  ],
+  [
+    "価値観・党との一致",
+    "これまで触れてきた政治的な考え方の中で、今の自分に一番影響したものは何ですか。",
+    "政治観の形成過程を見る",
+    "借り物の言葉でなく、自分の言葉になっているか"
+  ],
+  [
+    "価値観・党との一致",
+    "所属していた組織の方針と自分の考えが違ったとき、どのように行動しましたか。",
+    "組織内での筋の通し方を見る",
+    "勝手な発信、離反、黙殺ではなく建設的に動けるか"
+  ],
+  [
+    "価値観・党との一致",
+    "過去に「ここは譲った」「ここは譲らなかった」という判断をした経験を教えてください。",
+    "価値観の軸と柔軟性を見る",
+    "独善でないか、譲れない線が整理されているか"
+  ],
+  [
+    "過去行動・責任感",
+    "これまで一番荷が重かった役割について、任された経緯と自分が実際にしたことを教えてください。",
+    "責任を引き受けた経験を見る",
+    "肩書きではなく、行動・成果・困難を語れるか"
+  ],
+  [
+    "過去行動・責任感",
+    "自分の判断ミスや準備不足で、誰かに迷惑をかけた経験はありますか。",
+    "失敗の受け止め方と誠実さを見る",
+    "他責にしないか、具体的な反省があるか"
+  ],
+  [
+    "過去行動・責任感",
+    "うまくいかなかったとき、最初に誰に何を共有しましたか。",
+    "説明責任と報連相を見る",
+    "隠さないか、報告の順序を理解しているか"
+  ],
+  [
+    "過去行動・責任感",
+    "周囲から指摘されて、自分のやり方を変えた経験を教えてください。",
+    "自己修正力を見る",
+    "プライドが高すぎないか、学習できるか"
+  ],
+  [
+    "過去行動・責任感",
+    "続けるか、やめるかで悩んだ出来事と、その判断基準を教えてください。",
+    "継続力と撤退判断を見る",
+    "逃げ癖か、合理的な判断か"
+  ],
+  [
+    "共感軸",
+    "怒っている人や困っている人の話を聞いて、自分の見方が変わった経験はありますか。",
+    "共感が実際の認識変化につながるかを見る",
+    "相手の背景理解、学習、態度変化"
+  ],
+  [
+    "共感軸",
+    "相手の要望をそのまま受け入れられなかったとき、どのように説明しましたか。",
+    "共感と線引きの両立を見る",
+    "迎合せず、冷たくもならないか"
+  ],
+  [
+    "共感軸",
+    "弱い立場の人の声と、多数派の意見がぶつかった場面を経験したことはありますか。",
+    "少数者配慮と公共判断を見る",
+    "感情だけでなく、公共性で考えられるか"
+  ],
+  [
+    "共感軸",
+    "自分と価値観がかなり違う人と、一緒に物事を進めた経験を教えてください。",
+    "異なる立場への耐性を見る",
+    "敵認定しないか、対話できるか"
+  ],
+  [
+    "共感軸",
+    "誰かの感情を受け止めながらも、できないことはできないと伝えた経験はありますか。",
+    "政治家に必要な誠実な断り方を見る",
+    "支援者や市民に過剰約束しないか"
+  ],
+  [
+    "論理軸",
+    "相談や課題を受けたとき、まず何を確認してから判断した経験がありますか。",
+    "事実確認の習慣を見る",
+    "感情や印象だけで判断しないか"
+  ],
+  [
+    "論理軸",
+    "最初に思っていた原因と、調べた後の本当の原因が違った経験を教えてください。",
+    "原因分析力を見る",
+    "現象と原因を分けて考えられるか"
+  ],
+  [
+    "論理軸",
+    "データ、制度、現場の声のいずれかを見て、自分の考えを修正した経験はありますか。",
+    "事実ベースで考えを変えられるかを見る",
+    "思い込みに固執しないか"
+  ],
+  [
+    "論理軸",
+    "何かを決めるとき、複数の選択肢を比較して選んだ経験を教えてください。",
+    "選択肢設計と比較検討を見る",
+    "単一解に飛びつかないか"
+  ],
+  [
+    "論理軸",
+    "良い提案だと思ったが、予算・副作用・反対意見を考えて見送った経験はありますか。",
+    "都合の悪い論点を見られるかを見る",
+    "現実性、財源感覚、リスク認識"
+  ],
+  [
+    "戦略軸",
+    "限られた時間・人数・予算の中で、成果を出す必要があった経験を教えてください。",
+    "資源制約下での実行力を見る",
+    "現実的な優先順位をつけられるか"
+  ],
+  [
+    "戦略軸",
+    "何かを進めるときに、最初に「やらないこと」を決めた経験はありますか。",
+    "戦略の核心である取捨選択を見る",
+    "全部大事で止まらないか"
+  ],
+  [
+    "戦略軸",
+    "目的を達成するために、誰を味方にすべきか考えて動いた経験を教えてください。",
+    "巻き込み戦略を見る",
+    "キーパーソン、利害関係者を把握できるか"
+  ],
+  [
+    "戦略軸",
+    "自分の強みと弱みを踏まえて、役割分担や作戦を変えた経験はありますか。",
+    "自己認識を戦略に活かせるかを見る",
+    "過大評価・過小評価がないか"
+  ],
+  [
+    "戦略軸",
+    "計画どおりに進まなかったとき、どのタイミングで何を変えましたか。",
+    "修正力を見る",
+    "現実を見て作戦変更できるか"
+  ],
+  [
+    "戦略軸",
+    "人が少ない状態から、協力者や参加者を増やした経験を教えてください。",
+    "組織拡大の戦略を見る",
+    "他力本願でないか、具体的な増やし方があるか"
+  ],
+  [
+    "戦略軸",
+    "目標達成のために、数字や期限を置いて動いた経験はありますか。",
+    "実行管理を見る",
+    "目標、期限、進捗確認ができるか"
+  ],
+  [
+    "戦略軸",
+    "反対する人の事情や利害を理解して、進め方を変えた経験はありますか。",
+    "反対者対応と合意形成を見る",
+    "反対者を敵視せず、構造で見られるか"
+  ],
+  [
+    "戦略軸",
+    "短期的な成果と長期的な信用がぶつかったとき、どう判断しましたか。",
+    "戦略性と倫理のバランスを見る",
+    "勝利至上主義になっていないか"
+  ],
+  [
+    "戦略軸",
+    "初動の30日で何を優先するかを決めて動いた経験を、選挙以外でもよいので教えてください。",
+    "初動戦略の考え方を見る",
+    "最初の一手が具体的か、順序感があるか"
+  ],
+  [
+    "他者応援力",
+    "自分も大変だった時期に、誰かの挑戦や困りごとを支えた経験はありますか。",
+    "苦しい時の人間性を見る",
+    "余裕がある時だけ親切でないか"
+  ],
+  [
+    "他者応援力",
+    "自分より後から来た人や年下の人が前に出たとき、自分はどう関わりましたか。",
+    "嫉妬・承認欲求・育成姿勢を見る",
+    "仲間の成功を喜べるか"
+  ],
+  [
+    "他者応援力",
+    "後輩や仲間の挑戦に対して、実際に何を手伝ったことがありますか。",
+    "応援が言葉だけでないかを見る",
+    "紹介、準備、伴走、裏方行動があるか"
+  ],
+  [
+    "他者応援力",
+    "自分に直接得がない活動を応援した経験を教えてください。",
+    "利他性と公共心を見る",
+    "損得だけで動いていないか"
+  ],
+  [
+    "他者応援力",
+    "疲れや不満があるとき、人への接し方で気をつけていることはありますか。",
+    "感情の自己管理を見る",
+    "しんどさを他人への冷たさにしないか"
+  ],
+  [
+    "組織適性",
+    "チーム内で意見が割れたとき、議論をどう進めた経験がありますか。",
+    "調整力を見る",
+    "感情対立を拡大しないか"
+  ],
+  [
+    "組織適性",
+    "自分に批判的な人と一緒に成果を出した経験はありますか。",
+    "器の大きさと協働力を見る",
+    "イエスマン志向でないか"
+  ],
+  [
+    "組織適性",
+    "ボランティアや無償で協力してくれる人にお願いするとき、気をつけた経験はありますか。",
+    "支援者を大切にできるかを見る",
+    "支援者消費、丸投げ、感謝不足がないか"
+  ],
+  [
+    "組織適性",
+    "報告や相談が遅れて問題になった、または早めに共有して防げた経験はありますか。",
+    "報連相の実践を見る",
+    "自己判断で抱え込まないか"
+  ],
+  [
+    "組織適性",
+    "自分が前に出ず、誰かを立てて裏方に回った経験を教えてください。",
+    "組織貢献と他者応援力を見る",
+    "自分中心でないか、役割を選べるか"
+  ],
+  [
+    "規律性・リスク",
+    "ルールや手続きを確認した結果、当初の予定や行動を変えた経験はありますか。",
+    "コンプライアンス感度を見る",
+    "軽視せず、確認して止まれるか"
+  ],
+  [
+    "規律性・リスク",
+    "お金、物品、会計、領収書の扱いで、気をつけた経験を教えてください。",
+    "政治資金・会計リスクへの感度を見る",
+    "曖昧な管理をしないか"
+  ],
+  [
+    "規律性・リスク",
+    "SNSや発言で「これは危なかった」と感じた経験と、その後の対応を教えてください。",
+    "発信リスクと危機管理を見る",
+    "即反論、隠蔽、削除逃げをしないか"
+  ],
+  [
+    "レジリエンス",
+    "強く批判された後、自分の行動や考え方を変えた経験はありますか。",
+    "批判耐性と学習力を見る",
+    "敵認定せず、修正できるか"
+  ],
+  [
+    "レジリエンス",
+    "自分が余裕を失いそうだったとき、周囲に迷惑をかけないためにしたことはありますか。",
+    "自己管理と成熟度を見る",
+    "抱え込み、爆発、他人への八つ当たりを防げるか"
+  ]
+];
+const criteriaRows=[
+['5点','非常に高い','具体的な過去行動、数値、困難、学び、実行計画まで語れる。周囲を巻き込み、結果と再現性がある。'],
+['4点','高い','概ね具体的に語れる。実務上の不安は小さいが、追加確認や育成でさらに伸びる。'],
+['3点','標準','考えや意欲はあるが、経験・計画・根拠に粗さがある。育成前提なら可能。'],
+['2点','低い','抽象論が多く、実行経験や根拠が弱い。組織投入には注意が必要。'],
+['1点','非常に低い','他責・感情・思いつきが目立ち、候補者として重大な懸念がある。']
+];
+const tasks=[
+['政策400字','実現したい政策を400字で説明。対象者、課題、原因、解決策、財源、副作用を含める。','論理軸・政策形成力'],
+['30日・90日・1年計画','選挙または政策実現について、初動30日、展開90日、成果1年の計画を作る。','戦略軸・実現力'],
+['市民相談ロールプレイ','怒っている市民、実現困難な要望、支援者からの無理な依頼に対応する。','共感軸・線引き'],
+['炎上初動対応','SNS炎上時、最初の1時間・24時間で何をするかを説明する。','規律性・危機管理'],
+['模擬街頭演説','1分で自己紹介、3分で政策、30秒で締める。','発信力・胆力'],
+['反対者対応シミュレーション','政策に反対する人の利害を整理し、どう合意形成するか説明する。','戦略軸・合意形成'],
+['支援者拡大プラン','支援者10人から50人に増やすための実行計画を作る。','組織戦略・実行力'],
+['党員・サポーター拡大課題','次回までに声をかけたい人を10人リスト化し、そのうち4人に党員・サポーター登録をお願いする。加入数だけでなく、誰に、どう説明し、どんな反応があったかを記録する。','仲間づくり力・説明力・報連相']
+];
+let candidates=[]; let selectedId=null;
+function uid(){return 'c_'+Date.now()+'_'+Math.random().toString(16).slice(2)}
+function defaultCandidate(){let c={id:uid(),name:'',date:new Date().toISOString().slice(0,10),area:'',interviewer:'',status:'初回面談',election:'',summary:'',strengths:'',concerns:'',nextActions:''}; scoreAxes.forEach(a=>c[a.key]=3); redFlags.forEach(r=>c[r.key]=false); return c}
+function saveStore(){localStorage.setItem('candidateInterviewV4',JSON.stringify({candidates,selectedId}))}
+function loadStore(){try{const raw=localStorage.getItem('candidateInterviewV4'); if(raw){const o=JSON.parse(raw); candidates=o.candidates||[]; selectedId=o.selectedId||null}}catch(e){} if(!selectedId && candidates[0]) selectedId=candidates[0].id}
+function current(){return candidates.find(c=>c.id===selectedId)||null}
+function score(c){if(!c)return {total:0,judge:'未判定',cls:'b-neutral',critical:false,redCount:0}; let total=0; scoreAxes.forEach(a=>{total+=(Number(c[a.key]||0)/5)*a.weight}); total=Math.round(total); const critical=redFlags.some(r=>r.critical&&c[r.key]); const redCount=redFlags.filter(r=>c[r.key]).length; let judge='非推薦',cls='b-bad'; if(critical){judge='原則保留/NG';cls='b-bad'} else if(total>=80){judge='推薦候補';cls='b-good'} else if(total>=65){judge='育成前提';cls='b-blue'} else if(total>=50){judge='継続面談';cls='b-warn'} return {total,judge,cls,critical,redCount}}
+function initNav(){document.getElementById('nav').innerHTML=tabs.map(([id,label])=>`<button onclick="showTab('${id}')" id="nav_${id}" class="${id==='dashboard'?'active':''}">${label}</button>`).join('')}
+function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active','print-target'));document.getElementById(id).classList.add('active','print-target');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));document.getElementById('nav_'+id).classList.add('active'); if(id==='interview') renderForm(); if(id==='dashboard'){renderDashboard();renderCandidates()} if(id==='questions')renderQuestions(); if(id==='criteria')renderCriteria(); if(id==='tasks')renderTasks()}
+function renderDashboard(){const total=candidates.length; const scores=candidates.map(score); const avg=total?Math.round(scores.reduce((s,x)=>s+x.total,0)/total):0; const rec=scores.filter(x=>x.judge==='推薦候補').length; const risk=scores.filter(x=>x.redCount>0).length; document.getElementById('kpis').innerHTML=[['候補者数',total],['平均点',avg],['推薦候補',rec],['赤信号あり',risk]].map(x=>`<div class="card kpi"><div class="num">${x[1]}</div><div class="lbl">${x[0]}</div></div>`).join('')}
+function renderCandidates(){const q=(document.getElementById('candidateSearch')?.value||'').toLowerCase(); const rows=candidates.filter(c=>[c.name,c.area,c.summary,c.status].join(' ').toLowerCase().includes(q)).map(c=>{const s=score(c); return `<tr onclick="selectCandidate('${c.id}')"><td><strong>${esc(c.name||'無題')}</strong><br><span class="muted small">${esc(c.area||'')}</span></td><td>${esc(c.date||'')}</td><td><span class="badge ${s.cls}">${s.judge}</span></td><td><strong>${s.total}</strong></td><td>${s.redCount}</td><td>${esc(c.status||'')}</td></tr>`}).join(''); document.getElementById('candidateList').innerHTML=`<table><tr><th>候補者</th><th>面談日</th><th>判定</th><th>点</th><th>赤</th><th>状態</th></tr>${rows||'<tr><td colspan="6" class="muted">まだ候補者がありません。</td></tr>'}</table>`; renderDashboard()}
+function selectCandidate(id){selectedId=id; saveStore(); showTab('interview')}
+function newCandidate(){const c=defaultCandidate(); candidates.unshift(c); selectedId=c.id; saveStore(); showTab('interview')}
+function duplicateCurrent(){const c=current(); if(!c)return; const n={...c,id:uid(),name:(c.name||'無題')+' コピー'}; candidates.unshift(n); selectedId=n.id; saveStore(); renderForm();}
+function deleteCurrent(){const c=current(); if(!c)return; if(!confirm('この候補者を削除しますか？'))return; candidates=candidates.filter(x=>x.id!==selectedId); selectedId=candidates[0]?.id||null; saveStore(); showTab('dashboard')}
+function renderForm(){let c=current(); if(!c){document.getElementById('interview').querySelector('.grid').innerHTML='<div class="card"><h2>候補者がありません</h2><button class="btn primary" onclick="newCandidate()">＋ 新規候補者</button></div>'; return} document.querySelectorAll('[data-bind]').forEach(el=>{const k=el.dataset.bind; el.value=c[k]||''; el.oninput=()=>{c[k]=el.value; saveStore(); updateScoreBox(); flashSaved()}}); document.getElementById('scoreInputs').innerHTML=scoreAxes.map(a=>`<div class="scorebox"><div><strong>${a.name}</strong><br><span class="muted small">重み ${a.weight}%：${a.desc}</span></div><select onchange="setScore('${a.key}',this.value)">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(c[a.key])===n?'selected':''}>${n}</option>`).join('')}</select><span class="pill">${Math.round((Number(c[a.key]||0)/5)*a.weight)}点</span></div>`).join(''); document.getElementById('redFlagInputs').innerHTML=redFlags.map(r=>`<label class="checkrow"><input type="checkbox" ${c[r.key]?'checked':''} onchange="setFlag('${r.key}',this.checked)"><span><strong>${r.critical?'【重大】':''}${r.label}</strong><br><span class="muted small">${r.critical?'チェックが入ると原則保留/NG':'減点・追加確認対象'}</span></span></label>`).join(''); updateScoreBox()}
+function setScore(k,v){const c=current(); if(!c)return; c[k]=Number(v); saveStore(); renderForm(); flashSaved()}
+function setFlag(k,v){const c=current(); if(!c)return; c[k]=v; saveStore(); updateScoreBox(); flashSaved()}
+function updateScoreBox(){const c=current(); const s=score(c); document.getElementById('scoreTotal').textContent=s.total; const j=document.getElementById('judgment'); j.textContent=s.judge; j.className='badge '+s.cls; document.getElementById('scoreBar').style.width=s.total+'%'; document.getElementById('axisSummary').innerHTML=scoreAxes.map(a=>`<span class="pill">${a.name}：${c?c[a.key]:0}/5</span>`).join('')+`<br><span class="muted small">赤信号 ${s.redCount}件${s.critical?'（重大あり）':''}</span>`}
+function saveCurrent(){saveStore(); flashSaved('保存しました')}
+function flashSaved(msg='自動保存しました'){const el=document.getElementById('saveStatus'); if(!el)return; el.textContent=msg+' '+new Date().toLocaleTimeString(); setTimeout(()=>{if(el)el.textContent=''},2500)}
+function renderQuestions(){const q=(document.getElementById('questionSearch')?.value||'').toLowerCase(); const rows=questions.filter(r=>r.join(' ').toLowerCase().includes(q)).map((r,i)=>`<tr><td>${i+1}</td><td><span class="badge b-blue">${esc(r[0])}</span></td><td><strong>${esc(r[1])}</strong></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join(''); document.getElementById('questionTable').innerHTML=`<tr><th>No</th><th>分類</th><th>間接質問</th><th>なぜ聞くか</th><th>評価観点</th></tr>${rows}`}
+function renderCriteria(){const axisRows=scoreAxes.map(a=>`<tr><td><strong>${a.name}</strong></td><td>${a.weight}%</td><td>${a.desc}</td></tr>`).join(''); const lvlRows=criteriaRows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join(''); document.getElementById('criteriaTable').innerHTML=`<tr><th>評価軸</th><th>重み</th><th>内容</th></tr>${axisRows}<tr><th colspan="3">5段階共通基準</th></tr><tr><th>点数</th><th>評価</th><th>基準</th></tr>${lvlRows}`}
+function renderTasks(){document.getElementById('taskTable').innerHTML='<tr><th>課題</th><th>内容</th><th>見る能力</th></tr>'+tasks.map(r=>`<tr><td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td><td><span class="badge b-neutral">${esc(r[2])}</span></td></tr>`).join('')}
+function exportJSON(){const blob=new Blob([JSON.stringify({version:4,exportedAt:new Date().toISOString(),candidates},null,2)],{type:'application/json'}); download(blob,'candidate_interview_backup_v4.json')}
+function importJSON(ev){const f=ev.target.files[0]; if(!f)return; const rd=new FileReader(); rd.onload=()=>{try{const o=JSON.parse(rd.result); candidates=o.candidates||[]; selectedId=candidates[0]?.id||null; saveStore(); renderDashboard(); renderCandidates(); alert('読み込みました')}catch(e){alert('JSONを読み込めませんでした')}}; rd.readAsText(f)}
+function exportCSV(){const head=['候補者名','面談日','自治体・選挙区','面談者','ステータス','総合点','判定','赤信号数',...scoreAxes.map(a=>a.name),...redFlags.map(r=>r.label),'要約メモ','強み','懸念','次回確認事項']; const rows=candidates.map(c=>{const s=score(c); return [c.name,c.date,c.area,c.interviewer,c.status,s.total,s.judge,s.redCount,...scoreAxes.map(a=>c[a.key]||''),...redFlags.map(r=>c[r.key]?'1':''),c.summary,c.strengths,c.concerns,c.nextActions]}); const csv=[head,...rows].map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n'); download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'candidate_interview_scores_v4.csv')}
+function download(blob,name){const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function loadSample(){if(!confirm('サンプル候補者を追加しますか？'))return; const c=defaultCandidate(); Object.assign(c,{name:'サンプル候補者',area:'〇〇市議選',interviewer:'小川陽平',summary:'共感は高いが、政策実現の30日・90日・1年計画を次回確認。',logic:3,strategy:2,empathy:4,support:4,organization:3,compliance:3,resilience:3}); candidates.unshift(c); selectedId=c.id; saveStore(); showTab('interview')}
+function clearAll(){if(!confirm('全データを削除します。JSON保存済みですか？'))return; candidates=[]; selectedId=null; saveStore(); renderDashboard(); renderCandidates()}
+function esc(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+initNav(); loadStore(); renderDashboard(); renderCandidates(); renderQuestions(); renderCriteria(); renderTasks();
+</script>
+</body>
+</html>
