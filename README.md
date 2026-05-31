@@ -9,6 +9,11 @@
 3. 8つの評価軸と赤信号チェックを入力する
 4. 必要に応じてJSON/CSVで端末に保存する
 
+## ページ
+
+- `index.html` — 公募者・初回候補者の面談評価
+- `certified-candidate-followup.html` — 公認後候補者の活動進捗面談
+
 ## 注意
 
 - 入力データはブラウザのlocalStorageに保存され、外部送信されません。

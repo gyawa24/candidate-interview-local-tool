@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>公認後面談・活動進捗メモ</title>
+  <style>
+    :root{
+      --bg:#f6f7f9;--paper:#fff;--ink:#172033;--muted:#687385;--line:#dfe3ea;
+      --main:#2563eb;--good:#16a34a;--warn:#f59e0b;--bad:#dc2626;--soft:#eef4ff;
+      --shadow:0 10px 30px rgba(23,32,51,.08);--radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;line-height:1.55}
+    header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+    .wrap{max-width:1220px;margin:0 auto;padding:18px 22px}
+    .top{display:flex;gap:16px;align-items:center;justify-content:space-between}
+    h1{font-size:22px;margin:0}
+    .lead{margin:3px 0 0;color:var(--muted);font-size:13px}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 12px;border-radius:999px;cursor:pointer;font-weight:700;font-size:13px;text-decoration:none}
+    .btn.primary{background:var(--main);color:#fff;border-color:var(--main)}
+    .btn.good{background:var(--good);color:#fff;border-color:var(--good)}
+    .btn.warn{background:var(--warn);color:#fff;border-color:var(--warn)}
+    main{max-width:1220px;margin:0 auto;padding:22px}
+    .grid{display:grid;gap:16px}
+    .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+    .card h2{font-size:18px;margin:0 0 12px}
+    .card h3{font-size:15px;margin:0 0 10px}
+    .field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px}
+    input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font:inherit}
+    textarea{min-height:92px;resize:vertical}
+    .hint{background:var(--soft);border:1px solid #cfe0ff;border-radius:14px;padding:12px;color:#24406e}
+    .small{font-size:12px}
+    .muted{color:var(--muted)}
+    .metric{display:grid;gap:6px;align-content:start}
+    .metric .num{font-size:30px;font-weight:900}
+    .metric .lbl{font-size:12px;color:var(--muted);font-weight:700}
+    .pill{display:inline-block;background:#f1f5f9;border:1px solid var(--line);border-radius:999px;padding:4px 9px;margin:2px;font-size:12px;font-weight:700}
+    .section-title{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .questions{display:grid;gap:8px;margin-top:10px}
+    .q{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;background:#fbfcff}
+    .q strong{font-size:13px}
+    .sticky-actions{position:sticky;bottom:16px;z-index:8;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:18px;padding:12px;margin-top:16px}
+    .footer{color:var(--muted);font-size:12px;text-align:center;margin:30px 0}
+    @media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.wrap,main{padding-left:14px;padding-right:14px}}
+    @media print{header,.sticky-actions,.no-print{display:none!important}body{background:#fff}.wrap,main{max-width:none;padding:0}.card{box-shadow:none;border:1px solid #aaa;break-inside:avoid;margin-bottom:12px}.g2,.g3,.g4{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>公認後面談・活動進捗メモ</h1>
+        <p class="lead">公認後の候補者活動を、後援会・街頭・党員サポーター・その他の動きで確認します。入力データはこの端末のブラウザ内に保存されます。</p>
+      </div>
+      <div class="row no-print">
+        <a class="btn" href="./index.html">初回・公募者面談</a>
+        <button class="btn primary" onclick="save()">保存</button>
+        <button class="btn" onclick="copyMarkdown()">Markdownコピー</button>
+        <button class="btn" onclick="exportJSON()">JSON保存</button>
+        <label class="btn" for="importJson">JSON読込</label><input id="importJson" type="file" accept="application/json" style="display:none" onchange="importJSON(event)">
+        <button class="btn" onclick="window.print()">印刷</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid g4" id="metrics"></div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <section class="card">
+      <h2>基本情報</h2>
+      <div class="grid g2">
+        <div class="field"><label>候補者名</label><input data-bind="name" placeholder="例：〇〇〇〇"></div>
+        <div class="field"><label>面談日</label><input data-bind="date" type="date"></div>
+        <div class="field"><label>自治体・選挙区</label><input data-bind="area" placeholder="例：札幌市〇区"></div>
+        <div class="field"><label>面談者</label><input data-bind="interviewer" placeholder="例：小川陽平"></div>
+        <div class="field"><label>ステータス</label><select data-bind="status"><option>公認後初回</option><option>活動進捗確認</option><option>支援要請あり</option><option>要フォロー</option><option>順調</option></select></div>
+        <div class="field"><label>次回面談予定</label><input data-bind="nextInterview" type="date"></div>
+      </div>
+      <div class="field" style="margin-top:12px"><label>今日の結論</label><textarea data-bind="summary" placeholder="今日の面談で確認したこと、道連としての判断、次回までの重点など"></textarea></div>
+    </section>
+
+    <section class="card">
+      <h2>面談の見方</h2>
+      <div class="hint">
+        <strong>公認後面談の目的：</strong>候補者適性の確認ではなく、勝つ活動に入れているか、どこで詰まっているか、道連が何を支援すべきかを確認すること。
+      </div>
+      <div class="hint small" style="margin-top:12px">
+        見るべきものは「気持ち」だけではなく、数字・実行・報連相・次の一手です。後援会、街頭、党員サポーター、地域ヒアリング、SNS、支援者接点を毎回確認します。
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <div class="section-title"><h2>1. 後援会</h2><span class="pill">組織の土台</span></div>
+    <div class="grid g3">
+      <div class="field"><label>後援会長候補</label><input data-bind="supportChair"></div>
+      <div class="field"><label>事務局長候補</label><input data-bind="supportSecretary"></div>
+      <div class="field"><label>会計責任者候補</label><input data-bind="supportTreasurer"></div>
+      <div class="field"><label>中核メンバー数</label><input data-bind="coreMembers" type="number" min="0"></div>
+      <div class="field"><label>名簿数</label><input data-bind="listCount" type="number" min="0"></div>
+      <div class="field"><label>次回会議予定</label><input data-bind="supportNextMeeting"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>後援会メモ</label><textarea data-bind="supportMemo" placeholder="家族、友人、地域関係、職場関係、最初に声をかける人、不安点など"></textarea></div>
+    <div class="questions">
+      <div class="q"><strong>後援会を作る意思決定はできていますか？</strong></div>
+      <div class="q"><strong>月1回でも集まれる会議体は作れそうですか？</strong></div>
+      <div class="q"><strong>最初に声をかけるべき人は誰ですか？</strong></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <div class="section-title"><h2>2. 街頭活動</h2><span class="pill">活動量と改善</span></div>
+    <div class="grid g3">
+      <div class="field"><label>公認後の街頭回数</label><input data-bind="streetCount" type="number" min="0"></div>
+      <div class="field"><label>定点候補</label><input data-bind="streetSpots" placeholder="駅名・交差点など"></div>
+      <div class="field"><label>次の2週間の予定回数</label><input data-bind="streetNextCount" type="number" min="0"></div>
+      <div class="field"><label>直近実施日・場所</label><input data-bind="streetLast"></div>
+      <div class="field"><label>写真・動画・SNS連動</label><select data-bind="streetSns"><option>未確認</option><option>できている</option><option>一部できている</option><option>できていない</option></select></div>
+      <div class="field"><label>同行支援の要否</label><select data-bind="streetSupport"><option>未確認</option><option>不要</option><option>必要</option><option>初回のみ必要</option></select></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>街頭活動メモ</label><textarea data-bind="streetMemo" placeholder="反応が良かった場所、話している内容、改善点、一人で立てるかなど"></textarea></div>
+    <div class="questions">
+      <div class="q"><strong>どこで、何時に、何分やりましたか？</strong></div>
+      <div class="q"><strong>話している内容は毎回改善していますか？</strong></div>
+      <div class="q"><strong>定点にする場所を1〜2か所決めるならどこですか？</strong></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <div class="section-title"><h2>3. 党員・サポーター集め</h2><span class="pill">目標20人</span></div>
+    <div class="grid g4">
+      <div class="field"><label>現在人数</label><input data-bind="supporterCurrent" type="number" min="0"></div>
+      <div class="field"><label>目標人数</label><input data-bind="supporterGoal" type="number" min="0"></div>
+      <div class="field"><label>声かけ済み人数</label><input data-bind="supporterContacted" type="number" min="0"></div>
+      <div class="field"><label>次回までの登録目標</label><input data-bind="supporterNextTarget" type="number" min="0"></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="field"><label>声をかけたい人リスト</label><textarea data-bind="supporterProspects" placeholder="10人程度。家族、友人、職場、地域、同級生など"></textarea></div>
+      <div class="field"><label>断られた理由・反応</label><textarea data-bind="supporterReactions" placeholder="会費、政治への抵抗感、説明不足、党への印象など"></textarea></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>お願いするときの言葉</label><textarea data-bind="supporterScript" placeholder="なぜ国民民主党なのか、北海道で何を変えたいのか、なぜ一緒にやってほしいのか"></textarea></div>
+    <div class="questions">
+      <div class="q"><strong>目標20人に対して、現在何人ですか？</strong></div>
+      <div class="q"><strong>「党員・サポーターになる意味」を自分の言葉で説明できますか？</strong></div>
+      <div class="q"><strong>次回面談までに何人へ声をかけますか？</strong></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <div class="section-title"><h2>4. その他の動き</h2><span class="pill">広がりとリスク</span></div>
+    <div class="grid g4">
+      <div class="field"><label>地域ヒアリング人数</label><input data-bind="hearingCount" type="number" min="0"></div>
+      <div class="field"><label>SNS投稿数/週</label><input data-bind="snsPosts" type="number" min="0"></div>
+      <div class="field"><label>政策メモ更新</label><select data-bind="policyMemo"><option>未確認</option><option>更新あり</option><option>作成中</option><option>未着手</option></select></div>
+      <div class="field"><label>新しい支援者接点数</label><input data-bind="newContacts" type="number" min="0"></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="field"><label>その他の活動メモ</label><textarea data-bind="otherMemo" placeholder="地域団体、労組、同級生、職場関係、勉強会、イベント参加など"></textarea></div>
+      <div class="field"><label>リスク・不安</label><textarea data-bind="risks" placeholder="仕事、家族理解、資金、公選法、政治資金、SNS発信など"></textarea></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>次回までの宿題</h2>
+    <div class="grid g2">
+      <div class="field"><label>宿題1</label><input data-bind="task1"></div>
+      <div class="field"><label>期限1</label><input data-bind="task1Due" type="date"></div>
+      <div class="field"><label>宿題2</label><input data-bind="task2"></div>
+      <div class="field"><label>期限2</label><input data-bind="task2Due" type="date"></div>
+      <div class="field"><label>宿題3</label><input data-bind="task3"></div>
+      <div class="field"><label>期限3</label><input data-bind="task3Due" type="date"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>道連側の対応</label><textarea data-bind="partyActions" placeholder="紹介、同行、資料提供、広報支援、面談設定、注意喚起など"></textarea></div>
+  </section>
+
+  <div class="sticky-actions no-print">
+    <div class="row">
+      <button class="btn primary" onclick="save()">保存</button>
+      <button class="btn good" onclick="copyMarkdown()">Markdownコピー</button>
+      <button class="btn" onclick="exportJSON()">JSON保存</button>
+      <button class="btn warn" onclick="clearForm()">入力クリア</button>
+      <span class="muted small" id="saveStatus"></span>
+    </div>
+  </div>
+
+  <div class="footer">Certified Candidate Follow-up Tool / local browser storage</div>
+</main>
+
+<script>
+const storeKey='certifiedCandidateFollowupV1';
+const defaults={
+  name:'',date:new Date().toISOString().slice(0,10),area:'',interviewer:'小川陽平',status:'公認後初回',nextInterview:'',
+  summary:'',supportChair:'',supportSecretary:'',supportTreasurer:'',coreMembers:'',listCount:'',supportNextMeeting:'',supportMemo:'',
+  streetCount:'',streetSpots:'',streetNextCount:'',streetLast:'',streetSns:'未確認',streetSupport:'未確認',streetMemo:'',
+  supporterCurrent:'',supporterGoal:'20',supporterContacted:'',supporterNextTarget:'',supporterProspects:'',supporterReactions:'',supporterScript:'',
+  hearingCount:'',snsPosts:'',policyMemo:'未確認',newContacts:'',otherMemo:'',risks:'',
+  task1:'',task1Due:'',task2:'',task2Due:'',task3:'',task3Due:'',partyActions:''
+};
+let data={...defaults};
+function bind(){
+  document.querySelectorAll('[data-bind]').forEach(el=>{
+    const key=el.dataset.bind;
+    el.value=data[key]??'';
+    el.oninput=()=>{data[key]=el.value; save(false); renderMetrics();};
+  });
+  renderMetrics();
+}
+function save(show=true){
+  localStorage.setItem(storeKey,JSON.stringify(data));
+  if(show) flash('保存しました');
+}
+function load(){
+  try{const raw=localStorage.getItem(storeKey); if(raw)data={...defaults,...JSON.parse(raw)}}catch(e){data={...defaults}}
+}
+function clearForm(){
+  if(!confirm('入力内容をクリアしますか？必要なら先にJSON保存してください。'))return;
+  data={...defaults,date:new Date().toISOString().slice(0,10)};
+  save(false); bind(); flash('クリアしました');
+}
+function renderMetrics(){
+  const current=Number(data.supporterCurrent||0);
+  const goal=Number(data.supporterGoal||20);
+  const remaining=Math.max(goal-current,0);
+  const metrics=[
+    ['後援会中核',data.coreMembers||0,'人'],
+    ['街頭回数',data.streetCount||0,'回'],
+    ['党員・サポーター',`${current}/${goal}`,'人'],
+    ['残り目標',remaining,'人']
+  ];
+  document.getElementById('metrics').innerHTML=metrics.map(m=>`<div class="card metric"><div class="num">${esc(m[1])}</div><div class="lbl">${esc(m[0])} ${esc(m[2])}</div></div>`).join('');
+}
+function markdown(){
+  return `# 公認後面談メモ
+
+候補者名：${data.name}
+面談日：${data.date}
+自治体・選挙区：${data.area}
+面談者：${data.interviewer}
+ステータス：${data.status}
+次回面談予定：${data.nextInterview}
+
+## 今日の結論
+${data.summary}
+
+## 後援会
+- 後援会長候補：${data.supportChair}
+- 事務局長候補：${data.supportSecretary}
+- 会計責任者候補：${data.supportTreasurer}
+- 中核メンバー数：${data.coreMembers}
+- 名簿数：${data.listCount}
+- 次回会議予定：${data.supportNextMeeting}
+
+${data.supportMemo}
+
+## 街頭活動
+- 公認後の街頭回数：${data.streetCount}
+- 定点候補：${data.streetSpots}
+- 次の2週間の予定回数：${data.streetNextCount}
+- 直近実施日・場所：${data.streetLast}
+- 写真・動画・SNS連動：${data.streetSns}
+- 同行支援の要否：${data.streetSupport}
+
+${data.streetMemo}
+
+## 党員・サポーター
+- 現在人数：${data.supporterCurrent}
+- 目標人数：${data.supporterGoal}
+- 声かけ済み人数：${data.supporterContacted}
+- 次回までの登録目標：${data.supporterNextTarget}
+
+声をかけたい人：
+${data.supporterProspects}
+
+反応・断られた理由：
+${data.supporterReactions}
+
+お願いするときの言葉：
+${data.supporterScript}
+
+## その他の動き
+- 地域ヒアリング人数：${data.hearingCount}
+- SNS投稿数/週：${data.snsPosts}
+- 政策メモ更新：${data.policyMemo}
+- 新しい支援者接点数：${data.newContacts}
+
+${data.otherMemo}
+
+## リスク・不安
+${data.risks}
+
+## 次回までの宿題
+1. ${data.task1}（期限：${data.task1Due}）
+2. ${data.task2}（期限：${data.task2Due}）
+3. ${data.task3}（期限：${data.task3Due}）
+
+## 道連側の対応
+${data.partyActions}
+`;
+}
+async function copyMarkdown(){
+  const text=markdown();
+  try{await navigator.clipboard.writeText(text); flash('Markdownをコピーしました')}catch(e){
+    const area=document.createElement('textarea'); area.value=text; document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove(); flash('Markdownをコピーしました');
+  }
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});
+  download(blob,'certified_candidate_followup.json');
+}
+function importJSON(ev){
+  const f=ev.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{const o=JSON.parse(rd.result); data={...defaults,...(o.data||o)}; save(false); bind(); flash('読み込みました')}catch(e){alert('JSONを読み込めませんでした')}};
+  rd.readAsText(f);
+}
+function download(blob,name){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function flash(msg){
+  const el=document.getElementById('saveStatus'); el.textContent=msg+' '+new Date().toLocaleTimeString(); setTimeout(()=>{el.textContent=''},2500);
+}
+function esc(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+load(); bind();
+</script>
+</body>
+</html>
